@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>作业工作记录</title>
+    <style>
+        *{
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft YaHei", system-ui, sans-serif;
+        }
+        body{
+            padding: 10px;
+            background: #f8f9fa;
+            padding-bottom: 90px;
+        }
+        .form-card, .record-card{
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .card-title{
+            font-size: 18px;
+            font-weight: bold;
+            color: #2b7de5;
+            margin-bottom: 15px;
+            border-left: 4px solid #2b7de5;
+            padding-left: 8px;
+        }
+        .form-item{
+            margin-bottom: 12px;
+        }
+        .form-label{
+            display: block;
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .form-input, .form-textarea, .form-select{
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border 0.3s;
+            -webkit-appearance: none;
+        }
+        .form-select{
+            background: #fff;
+            padding-right: 30px;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+        }
+        .form-input:focus, .form-textarea:focus{
+            border-color: #2b7de5;
+        }
+        .form-textarea{
+            resize: none;
+            height: 80px;
+        }
+        .save-btn{
+            width: 100%;
+            height: 48px;
+            background: #2b7de5;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .search-box{
+            margin-bottom: 15px;
+        }
+        .record-field{
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+        .record-field span{
+            color: #2b7de5;
+            font-weight: 500;
+        }
+        .img-group{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .record-img{
+            width: 75px;
+            height: 75px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #eee;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .img-modal{
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .modal-img{
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 8px;
+        }
+        .empty-tip{
+            text-align: center;
+            color: #999;
+            padding: 40px 0;
+            font-size: 15px;
+        }
+        .del-btn{
+            width: 100%;
+            height: 40px;
+            background: #dc3545;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 8px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .view-btn{
+            width: 100%;
+            height: 40px;
+            background: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 8px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .detail-modal{
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: flex-start;
+            z-index: 9999;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .detail-card{
+            background: #fff;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .detail-title{
+            font-size: 18px;
+            font-weight: bold;
+            color: #2b7de5;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .close-btn{
+            width: 100%;
+            height: 42px;
+            background: #6c757d;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-top: 15px;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-card">
+    <div class="card-title">新增作业记录</div>
+
+    <div class="form-item">
+        <label class="form-label">作业地点</label>
+        <input type="text" class="form-input" id="searchAddress" placeholder="搜索地点（输入文字自动筛选）" oninput="searchLocation()">
+        <select class="form-select" id="workAddress" style="margin-top:5px;">
+            <option value="">请选择作业地点</option>
+            <option value="武汉普速场">武汉普速场</option>
+            <option value="武汉高速场">武汉高速场</option>
+            <option value="武汉南线路所">武汉南线路所</option>
+            <option value="郑武中继22">郑武中继22</option>
+            <option value="郑武中继23">郑武中继23</option>
+            <option value="郑武中继24">郑武中继24</option>
+            <option value="郑武中继25">郑武中继25</option>
+            <option value="郑武中继26">郑武中继26</option>
+            <option value="郑武中继27">郑武中继27</option>
+            <option value="横店东">横店东</option>
+            <option value="肖马杨线路所">肖马杨线路所</option>
+            <option value="L1/L2线路所">L1/L2线路所</option>
+            <option value="纸坊东（含普安）">纸坊东（含普安）</option>
+            <option value="贺胜桥东">贺胜桥东</option>
+            <option value="咸宁南（含咸宁东）">咸宁南（含咸宁东）</option>
+            <option value="汤逊湖（含庙山）">汤逊湖（含庙山）</option>
+            <option value="土地堂东（含乌龙泉南）">土地堂东（含乌龙泉南）</option>
+            <option value="山坡东">山坡东</option>
+            <option value="横沟桥东">横沟桥东</option>
+            <option value="南湖东（含南湖东线路所）">南湖东（含南湖东线路所）</option>
+            <option value="乌龙泉东">乌龙泉东</option>
+            <option value="咸宁北">咸宁北</option>
+            <option value="赤壁北">赤壁北</option>
+            <option value="武广中继1">武广中继1</option>
+            <option value="武广中继2">武广中继2</option>
+            <option value="武广中继3">武广中继3</option>
+            <option value="武广中继4">武广中继4</option>
+            <option value="武广中继5">武广中继5</option>
+            <option value="武广中继6">武广中继6</option>
+            <option value="武广中继7">武广中继7</option>
+            <option value="楠姆庙">楠姆庙</option>
+            <option value="楠姆庙线路所">楠姆庙线路所</option>
+            <option value="楠姆庙教育基地">楠姆庙教育基地</option>
+            <option value="动车段一场">动车段一场</option>
+            <option value="动车段二场">动车段二场</option>
+            <option value="走马岭线路所">走马岭线路所</option>
+            <option value="革新线路所">革新线路所</option>
+            <option value="新沟北线路所">新沟北线路所</option>
+            <option value="汉川北">汉川北</option>
+            <option value="武宜中1">武宜中1</option>
+            <option value="武宜中2">武宜中2</option>
+            <option value="闵集（含天河街）">闵集（含天河街）</option>
+            <option value="金银潭（含后湖）">金银潭（含后湖）</option>
+            <option value="孝感东（含槐荫公园）">孝感东（含槐荫公园）</option>
+            <option value="毛陈">毛陈</option>
+            <option value="天河机场（含盘龙城）">天河机场（含盘龙城）</option>
+            <option value="武汉东城际场">武汉东城际场</option>
+            <option value="黄石北">黄石北</option>
+            <option value="大冶北">大冶北</option>
+            <option value="鄂州城际场">鄂州城际场</option>
+            <option value="葛店南（含左岭）">葛店南（含左岭）</option>
+            <option value="花山线路所（含花山南）">花山线路所（含花山南）</option>
+            <option value="白沙铺">白沙铺</option>
+            <option value="阳新客专场">阳新客专场</option>
+            <option value="枫林">枫林</option>
+            <option value="华容南">华容南</option>
+            <option value="鄂州东">鄂州东</option>
+            <option value="花湖">花湖</option>
+            <option value="武九中继1">武九中继1</option>
+            <option value="武九中继2">武九中继2</option>
+            <option value="巴河线路所">巴河线路所</option>
+            <option value="阜黄中继21">阜黄中继21</option>
+            <option value="浠水南">浠水南</option>
+            <option value="阜黄中继22">阜黄中继22</option>
+            <option value="蕲春南">蕲春南</option>
+            <option value="阜黄中继23">阜黄中继23</option>
+            <option value="阜黄中继24">阜黄中继24</option>
+            <option value="武穴北">武穴北</option>
+            <option value="濯港线路所">濯港线路所</option>
+            <option value="阜黄中继25">阜黄中继25</option>
+            <option value="华容东">华容东</option>
+            <option value="黄冈西">黄冈西</option>
+            <option value="黄冈东（含黄冈）">黄冈东（含黄冈）</option>
+        </select>
+    </div>
+
+    <div class="form-item">
+        <label class="form-label">作业类型</label>
+        <select class="form-select" id="workType">
+            <option value="">请选择作业类型</option>
+            <option value="施工配合(检修，深度以外其他参与的施工)">施工配合(检修，深度以外其他参与的施工)</option>
+            <option value="配合检修(检修验收类)">配合检修(检修验收类)</option>
+            <option value="检修(专指现场车间办公网及分析工区监测终端检修)">检修(专指现场车间办公网及分析工区监测终端检修)</option>
+            <option value="不良信息处理(车间布置及现场车间通知的隐患处理)">不良信息处理(车间布置及现场车间通知的隐患处理)</option>
+            <option value="深度整治">深度整治</option>
+            <option value="设备调查(故障后信息设备调查及深度整治前调查)">设备调查(故障后信息设备调查及深度整治前调查)</option>
+            <option value="应急处理(调度通知或车间紧急通知重大故障应急出动)">应急处理(调度通知或车间紧急通知重大故障应急出动)</option>
+            <option value="问题库处理">问题库处理</option>
+            <option value="办公网设备维护(特指段二楼机房设备)">办公网设备维护(特指段二楼机房设备)</option>
+            <option value="其他(准备材料做施工准备，故障应急)">其他(准备材料做施工准备，故障应急)</option>
+        </select>
+    </div>
+
+    <div class="form-item">
+        <label class="form-label">日期</label>
+        <input type="date" class="form-input" id="workDate">
+    </div>
+
+    <div class="form-item">
+        <label class="form-label">开始时间</label>
+        <input type="time" class="form-input" id="startTime">
+    </div>
+    <div class="form-item">
+        <label class="form-label">结束时间</label>
+        <input type="time" class="form-input" id="endTime">
+    </div>
+    <div class="form-item">
+        <label class="form-label">命令号</label>
+        <input type="text" class="form-input" id="orderNo" placeholder="请输入命令号">
+    </div>
+    <div class="form-item">
+        <label class="form-label">作业人员</label>
+        <input type="text" class="form-input" id="worker" placeholder="请输入作业人员">
+    </div>
+    <div class="form-item">
+        <label class="form-label">交通方式</label>
+        <input type="text" class="form-input" id="traffic" placeholder="请输入交通方式">
+    </div>
+    <div class="form-item">
+        <label class="form-label">工作内容</label>
+        <textarea class="form-textarea" id="workContent" placeholder="请输入工作内容"></textarea>
+    </div>
+    <div class="form-item">
+        <label class="form-label">新增及更换器材</label>
+        <input type="text" class="form-input" id="replaceEquipment" placeholder="请输入更换器材，无则填无">
+    </div>
+    <div class="form-item">
+        <label class="form-label">遗留问题</label>
+        <input type="text" class="form-input" id="remainingProblem" placeholder="请输入遗留问题，无则填无">
+    </div>
+    <div class="form-item">
+        <label class="form-label">上传图纸/实物图</label>
+        <input type="file" id="uploadImg" multiple accept="image/*">
+    </div>
+    <button class="save-btn" onclick="saveRecord()">保存</button>
+</div>
+
+<div class="search-box">
+    <input type="text" class="form-input" id="searchKey" placeholder="搜索命令号/作业地点/人员" oninput="loadRecordList()">
+</div>
+
+<div id="recordList"></div>
+
+<div class="img-modal" id="imgModal" onclick="closeModal()">
+    <img src="" class="modal-img" id="showImg">
+</div>
+
+<div class="detail-modal" id="detailModal" onclick="closeDetail()">
+    <div class="detail-card" onclick="event.stopPropagation()">
+        <div class="detail-title">作业记录详情</div>
+        <div id="detailContent"></div>
+        <button class="close-btn" onclick="closeDetail()">关闭</button>
+    </div>
+</div>
+
+<script>
+    let recordData = JSON.parse(localStorage.getItem("workRecordData") || "[]");
+    let allOptions = Array.from(document.getElementById("workAddress").options);
+
+    function searchLocation() {
+        let keyword = document.getElementById("searchAddress").value.toLowerCase();
+        let select = document.getElementById("workAddress");
+        select.innerHTML = "";
+        allOptions.forEach(opt => {
+            if (opt.text.toLowerCase().includes(keyword) || keyword === "") {
+                select.appendChild(opt.cloneNode(true));
+            }
+        });
+    }
+
+    function saveRecord() {
+        let workAddress = document.getElementById("workAddress").value.trim();
+        let workType = document.getElementById("workType").value.trim();
+        let workDate = document.getElementById("workDate").value.trim();
+        let startTime = document.getElementById("startTime").value.trim();
+        let endTime = document.getElementById("endTime").value.trim();
+        let orderNo = document.getElementById("orderNo").value.trim();
+        let worker = document.getElementById("worker").value.trim();
+        let traffic = document.getElementById("traffic").value.trim();
+        let workContent = document.getElementById("workContent").value.trim();
+        let replaceEquipment = document.getElementById("replaceEquipment").value.trim();
+        let remainingProblem = document.getElementById("remainingProblem").value.trim();
+        let imgFiles = document.getElementById("uploadImg").files;
+
+        if (!workAddress || !workType || !workDate || !startTime || !endTime || !orderNo) {
+            alert("请填写核心必填字段！");
+            return;
+        }
+
+        let imgList = [];
+        let imgCount = 0;
+        let totalFiles = imgFiles.length;
+
+        if (totalFiles === 0) {
+            addRecordData(workAddress, workType, workDate, startTime, endTime, orderNo, worker, traffic, workContent, replaceEquipment, remainingProblem, imgList);
+            return;
+        }
+
+        for (let i = 0; i < totalFiles; i++) {
+            let reader = new FileReader();
+            reader.readAsDataURL(imgFiles[i]);
+            reader.onload = function (e) {
+                imgList.push(e.target.result);
+                imgCount++;
+                if (imgCount === totalFiles) {
+                    addRecordData(workAddress, workType, workDate, startTime, endTime, orderNo, worker, traffic, workContent, replaceEquipment, remainingProblem, imgList);
+                }
+            }
+        }
+    }
+
+    function addRecordData(workAddress, workType, workDate, startTime, endTime, orderNo, worker, traffic, workContent, replaceEquipment, remainingProblem, imgList) {
+        let recordItem = {
+            id: new Date().getTime(),
+            createTime: new Date().toLocaleString(),
+            workAddress, workType, workDate, startTime, endTime, orderNo, worker, traffic, workContent, replaceEquipment, remainingProblem, imgList
+        };
+        recordData.unshift(recordItem);
+        localStorage.setItem("workRecordData", JSON.stringify(recordData));
+        alert("作业记录保存成功！");
+
+        document.getElementById("workAddress").selectedIndex = 0;
+        document.getElementById("searchAddress").value = "";
+        document.getElementById("workType").selectedIndex = 0;
+        document.getElementById("workDate").value = "";
+        document.getElementById("startTime").value = "";
+        document.getElementById("endTime").value = "";
+        document.getElementById("orderNo").value = "";
+        document.getElementById("worker").value = "";
+        document.getElementById("traffic").value = "";
+        document.getElementById("workContent").value = "";
+        document.getElementById("replaceEquipment").value = "";
+        document.getElementById("remainingProblem").value = "";
+        document.getElementById("uploadImg").value = "";
+        searchLocation();
+        loadRecordList();
+    }
+
+    function loadRecordList() {
+        let searchKey = document.getElementById("searchKey").value.trim().toLowerCase();
+        let listDom = document.getElementById("recordList");
+        listDom.innerHTML = "";
+
+        let filterData = recordData.filter(item => {
+            return (item.orderNo?.toLowerCase().includes(searchKey) || "") ||
+                (item.workAddress?.toLowerCase().includes(searchKey) || "") ||
+                (item.worker?.toLowerCase().includes(searchKey) || "");
+        });
+
+        if (filterData.length === 0) {
+            listDom.innerHTML = '<div class="empty-tip">暂无作业记录</div>';
+            return;
+        }
+
+        filterData.forEach((item, index) => {
+            let recordDom = document.createElement("div");
+            recordDom.className = "record-card";
+            recordDom.innerHTML = `
+                <div class="record-field"><span>命令号：</span>${item.orderNo || '-'}</div>
+                <div class="record-field"><span>作业地点：</span>${item.workAddress || '-'}</div>
+                <div class="record-field"><span>作业类型：</span>${item.workType || '-'}</div>
+                <div class="record-field"><span>日期：</span>${item.workDate || '-'}</div>
+                <div class="record-field"><span>时间：</span>${item.startTime || '-'} - ${item.endTime || '-'}</div>
+                
+                <button class="view-btn" onclick="viewDetail(${index})">查看详情</button>
+                <button class="del-btn" onclick="deleteRecord(${index})">删除此记录</button>
+            `;
+            listDom.appendChild(recordDom);
+        });
+    }
+
+    function viewDetail(index) {
+        let item = recordData[index];
+        let dom = document.getElementById("detailContent");
+        dom.innerHTML = `
+            <div class="record-field"><span>命令号：</span>${item.orderNo || '-'}</div>
+            <div class="record-field"><span>作业地点：</span>${item.workAddress || '-'}</div>
+            <div class="record-field"><span>作业类型：</span>${item.workType || '-'}</div>
+            <div class="record-field"><span>日期：</span>${item.workDate || '-'}</div>
+            <div class="record-field"><span>时间：</span>${item.startTime || '-'} - ${item.endTime || '-'}</div>
+            <div class="record-field"><span>作业人员：</span>${item.worker || '-'}</div>
+            <div class="record-field"><span>交通方式：</span>${item.traffic || '-'}</div>
+            <div class="record-field"><span>工作内容：</span>${item.workContent || '-'}</div>
+            <div class="record-field"><span>更换器材：</span>${item.replaceEquipment || '-'}</div>
+            <div class="record-field"><span>遗留问题：</span>${item.remainingProblem || '-'}</div>
+            <div class="record-field"><span>记录时间：</span>${item.createTime || '-'}</div>
+            <div class="img-group">
+                ${item.imgList && item.imgList.length > 0
+                    ? item.imgList.map(img => `<img src="${img}" class="record-img" onclick="showBigImg('${img}')">`).join('')
+                    : '<span style="color:#999">无图片</span>'
+                }
+            </div>
+        `;
+        document.getElementById("detailModal").style.display = "flex";
+    }
+
+    function closeDetail() {
+        document.getElementById("detailModal").style.display = "none";
+    }
+
+    function showBigImg(imgSrc) {
+        document.getElementById("imgModal").style.display = "flex";
+        document.getElementById("showImg").src = imgSrc;
+    }
+    function closeModal() {
+        document.getElementById("imgModal").style.display = "none";
+    }
+
+    function deleteRecord(index) {
+        if (!confirm("确定删除该作业记录吗？删除后无法恢复！")) return;
+        recordData.splice(index, 1);
+        localStorage.setItem("workRecordData", JSON.stringify(recordData));
+        loadRecordList();
+    }
+
+    window.onload = function () {
+        loadRecordList();
+        searchLocation();
+    }
+</script>
+</body>
+</html>
